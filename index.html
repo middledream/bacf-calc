@@ -54,8 +54,8 @@
       <input class="ingredient-check" type="checkbox" data-id="egg" id="eggCheck">
       <label for="eggCheck">Jajko całe</label>
       <div class="eggFields">
-        <input id="eggCount" class="eggCount" type="number" min="0" step="0.5" placeholder="szt. np. 1,5" disabled>
-        <input id="eggGrams" class="grams" type="number" min="0" step="1" placeholder="gramy opcj." disabled>
+        <input id="eggCount" class="eggCount" type="text" inputmode="decimal" placeholder="szt. np. 1,5" disabled>
+        <input id="eggGrams" class="grams" type="text" inputmode="decimal" placeholder="gramy opcj." disabled>
       </div>
     </div>
     <div class="small">Jeśli podasz gramy, mają pierwszeństwo. Jeśli gramów brak: liczba jaj × 55 g. Jeśli nic nie wpiszesz: 1 jajko = 55 g.</div>
@@ -65,8 +65,8 @@
     <h2>3. Suplementacja</h2>
     <p class="muted">Wybierz, czy do wybranego wapnia dodajesz też Multical.</p>
     <div class="seg" id="supplementMode">
-      <label><input type="radio" name="supplementMode" value="withMultical" checked>Multical + wapń</label>
-      <label><input type="radio" name="supplementMode" value="calciumOnly">Sam wapń</label>
+      <label><input type="radio" name="supplementMode" value="withMultical">Multical + wapń</label>
+      <label><input type="radio" name="supplementMode" value="calciumOnly" checked>Sam wapń</label>
     </div>
     <p class="small"><strong>Twój schemat:</strong> wybierz <strong>sam wapń</strong>, gdy podajesz Vetfood Vitactive albo inny preparat multiwitaminowy. Wybierz <strong>Multical + wapń</strong>, gdy podajesz Vitamin Balancer / Superfood Vitamins, witaminę E, witaminę D, tran lub algi (kelp).</p>
     <h3>Źródło wapnia</h3>
@@ -110,6 +110,7 @@
     w wodzie (17 mg Ca i 139 mg P / 100 g); słoik zamiast puszki nie zmienia tego przybliżenia.
     Dorsz czarny to czarniak (Pollachius virens); dla surowego filetu przyjęto 60 mg Ca i
     221 mg P / 100 g (USDA FoodData Central, FDC ID 175129).
+    Krewetki: surowe, obrane, bez dodatków — 64 mg Ca i 214 mg P / 100 g; łosoś atlantycki hodowlany, surowy — 9 mg Ca i 240 mg P / 100 g (USDA SR 15270 i 15236). Wartości dla krewetek są przybliżeniem; gotowane lub przetworzone mogą się różnić.
     <br><br>
     <strong>Źródło rekordów mięsa:</strong> USDA FoodData Central, SR Legacy (FDC ID:
     171077, 171098, 171531, 172132, 172521, 168222, 173855, 172408 i 174370).
@@ -129,6 +130,8 @@ const INGREDIENTS = {
   duck:{group:"meat",name:"Kaczka — pierś ze skórą (przybliżenie)",ca:11,p:139},
 
   trout:{group:"fish",name:"Pstrąg tęczowy",ca:25,p:226},
+  shrimp:{group:"fish",name:"Krewetki małe — obrane (przybliżenie)",ca:64,p:214},
+  salmon:{group:"fish",name:"Łosoś atlantycki — hodowlany",ca:9,p:240},
   blackCod:{group:"fish",name:"Dorsz czarny — filet (czarniak)",ca:60,p:221},
   herringMatias:{group:"fish",name:"Śledź à la Matias (przybliżenie)",ca:57,p:236},
   yellowfinTunaWater:{group:"fish",name:"Tuńczyk żółtopłetwy — w sosie własnym (przybliżenie)",ca:17,p:139},
@@ -158,21 +161,26 @@ function makeRows(group,containerId){
     row.className="row";
     row.innerHTML=`<input class="ingredient-check" type="checkbox" data-id="${id}" id="${id}Check">
       <label for="${id}Check">${x.name}</label>
-      <input class="grams" type="number" min="0" step="1" data-id="${id}" placeholder="g" disabled>`;
+      <input class="grams" type="text" inputmode="decimal" data-id="${id}" placeholder="g" disabled>`;
     host.appendChild(row);
   });
 }
 makeRows("meat","meatRows"); makeRows("fish","fishRows"); makeRows("organ","organRows");
 
 function fmt(n,d=2){return Number(n).toLocaleString("pl-PL",{minimumFractionDigits:d,maximumFractionDigits:d});}
+function parseAmount(value){
+  const raw=String(value ?? "").trim().replace(",", ".");
+  if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) return 0;
+  const n=Number(raw); return Number.isFinite(n)&&n>=0?n:0;
+}
 function getAnimal(){return document.querySelector('input[name="animal"]:checked').value;}
 function usesMultical(){return document.querySelector('input[name="supplementMode"]:checked').value==="withMultical";}
 function eggWeight(){
   if(!document.getElementById("eggCheck").checked) return 0;
-  const grams=Number(document.getElementById("eggGrams").value);
+  const grams=parseAmount(document.getElementById("eggGrams").value);
   if(grams>0) return grams;
   const raw=document.getElementById("eggCount").value.trim();
-  const count=raw===""?1:Number(raw);
+  const count=raw===""?1:parseAmount(raw);
   return Math.max(0,count||0)*55;
 }
 
@@ -184,7 +192,7 @@ function calculate(){
   document.querySelectorAll(".ingredient-check").forEach(check=>{
     if(!check.checked) return;
     const id=check.dataset.id, ing=INGREDIENTS[id];
-    let grams=id==="egg"?eggWeight():Number(document.querySelector(`.grams[data-id="${id}"]`)?.value)||0;
+    let grams=id==="egg"?eggWeight():parseAmount(document.querySelector(`.grams[data-id="${id}"]`)?.value);
     if(grams<=0) return;
     totalWeight+=grams; foodCa+=ing.ca*grams/100; foodP+=ing.p*grams/100;
     parts.push(`${ing.name}: ${fmt(grams,0)} g`);
