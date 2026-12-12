@@ -68,7 +68,7 @@
       <label><input type="radio" name="supplementMode" value="withMultical">Multical + wapń</label>
       <label><input type="radio" name="supplementMode" value="calciumOnly" checked>Sam wapń</label>
     </div>
-    <p class="small"><strong>Twój schemat:</strong> wybierz <strong>sam wapń</strong>, gdy podajesz Vetfood Vitactive albo inny preparat multiwitaminowy. Wybierz <strong>Multical + wapń</strong>, gdy podajesz Vitamin Balancer / Superfood Vitamins, witaminę E, witaminę D, tran lub algi (kelp).</p>
+    <p class="small">Wybierz wariant zgodny z planem suplementacji dla danej porcji. Sam dodatek alg nie przesądza o wyborze Multicalu.</p>
     <h3>Źródło wapnia</h3>
     <select id="calciumSource">
       <option value="algae">Holista Calcium Algae — 30% Ca</option>
@@ -220,9 +220,9 @@ function calculate(){
   document.getElementById("finalRatio").textContent=totalWeight>0?`${fmt(finalRatio)} : 1`:"—";
   document.getElementById("ratioInfo").textContent=`${target.name}: docelowy Ca:P = ${fmt(target.ratio)} : 1`;
   document.getElementById("animalSupplements").innerHTML=getAnimal()==="dog"
-    ?"<strong>Luna:</strong> Holista Arthro Junior + MSM."
-    :"<strong>Masza:</strong> małża nowozelandzka + MSM. <strong>Do czasu wyników badań: bez kelpu.</strong>";
-  document.getElementById("animalSupplements").innerHTML+=`<br><strong>Obie:</strong> szczypta soli BARF, jedna miarka mączki z kryla oraz Norsan Arktis lub Omega-3 wymiennie. Przy rybie w posiłku częściej Arktis; przy Vetfood Vitactive preferowane Omega-3.`;
+    ?"<strong>Luna:</strong> 0,17 g alg."
+    :"<strong>Masza:</strong> 0,15 g alg i tabletka Holista Cat Vitamins.";
+  document.getElementById("animalSupplements").innerHTML+=`<br><strong>Obie:</strong> miarka mączki z kryla, ⅓ miarki MSM, miarka kolagenu, ⅓ miarki tauryny, ½ miarki małży nowozelandzkich, 0,2 g soli BARF i niecała mała łyżeczka oleju omega.`;
   document.getElementById("ingredientSummary").textContent=parts.length?`Porcja: ${parts.join(" + ")}`:"";
   document.getElementById("warning").textContent=totalWeight===0?"Zaznacz składniki i wpisz gramy.":(numerator<=0?"Pokarm + Multical osiąga lub przekracza docelowy Ca:P; dodatkowy wapń = 0 g.":"");
 }
